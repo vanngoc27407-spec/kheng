@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profile</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial;
+background:#0f172a;
+color:white;
+text-align:center;
+}
+
+.container{
+padding:20px;
+}
+
+.avatar{
+width:120px;
+border-radius:50%;
+margin-top:20px;
+}
+
+.card{
+background:#1e293b;
+margin:20px auto;
+padding:20px;
+border-radius:15px;
+width:90%;
+max-width:400px;
+}
+
+.item{
+background:#020617;
+margin:5px 0;
+padding:8px;
+border-radius:10px;
+}
+
+.warn{
+color:#f87171;
+margin-top:20px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<img src="https://i.pravatar.cc/150" class="avatar">
+
+<h2>👤 Hồ sơ người dùng</h2>
+
+<div class="card">
+<h3>🏷️ Biệt danh</h3>
+<p id="nickname">Đang tải...</p>
+</div>
+
+<div class="card">
+<h3>📊 Tổng lượt xem</h3>
+<p id="total">0</p>
+</div>
+
+<div class="card">
+<h3>🔥 Top 5 sản phẩm</h3>
+<div id="top"></div>
+</div>
+
+<p class="warn" id="warn"></p>
+
+</div>
+
+<script>
+
+// ===== LẤY DATA =====
+let view = JSON.parse(localStorage.getItem("view")) || {};
+
+// ===== NẾU CHƯA CÓ DATA =====
+if(Object.keys(view).length === 0){
+document.getElementById("warn").innerText =
+"⚠️ Bạn chưa xem sản phẩm nào! Hãy vào trang chính xem thử 😎";
+}
+
+// ===== TỔNG LƯỢT XEM =====
+let total = Object.values(view).reduce((a,b)=>a+b,0);
+document.getElementById("total").innerText = total + " lượt";
+
+// ===== SORT TOP =====
+let sorted = Object.keys(view).sort((a,b)=>view[b]-view[a]);
+
+// ===== TÊN HIỂN THỊ =====
+const names = {
+iphone:"iPhone", samsung:"Samsung", laptop:"Laptop", macbook:"MacBook",
+tv:"TV", camera:"Camera", headphone:"Tai nghe", speaker:"Loa",
+mouse:"Chuột", keyboard:"Bàn phím", watch:"Smartwatch",
+tablet:"Tablet", router:"Router", monitor:"Màn hình",
+printer:"Máy in", mic:"Micro", drone:"Drone",
+console:"PS5/Xbox", ssd:"SSD", ram:"RAM", gpu:"GPU"
+};
+
+// ===== HIỂN THỊ TOP =====
+let topDiv = document.getElementById("top");
+topDiv.innerHTML = "";
+
+sorted.slice(0,5).forEach(p=>{
+topDiv.innerHTML += `
+<div class="item">
+${names[p]} - ${view[p]} lượt xem
+</div>
+`;
+});
+
+// ===== AI BIỆT DANH =====
+let top = sorted[0];
+let nick = "Người mới 🐣";
+
+if(top=="laptop") nick="Thằng này thích xách tay 💻";
+else if(top=="iphone") nick="Fan Apple chính hiệu 🍎";
+else if(top=="gpu") nick="Game thủ hardcore 🎮";
+else if(top=="camera") nick="Nhiếp ảnh gia 📷";
+else if(top=="ssd") nick="Tốc độ là chân ái ⚡";
+else if(top=="ram") nick="Đa nhiệm bá đạo 🧠";
+else if(top=="drone") nick="Phi công công nghệ 🚁";
+else if(top=="tablet") nick="Học tập chăm chỉ 📚";
+else if(top=="speaker") nick="Dân nghe nhạc 🎵";
+
+document.getElementById("nickname").innerText = nick;
+
+</script>
+
+</body>
+</html>

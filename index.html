@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Khang No Tech</title>
+
+<style>
+body{margin:0;font-family:Arial;background:#0f172a;color:white}
+
+.navbar{
+display:flex;justify-content:space-between;align-items:center;
+padding:15px 30px;background:#020617;flex-wrap:wrap;
+}
+.nav-links a{margin-left:15px;text-decoration:none;color:white}
+.search{padding:8px;border-radius:10px;border:none}
+
+.slider{overflow:hidden;background:#020617;padding:10px 0}
+.slider-track{display:flex;gap:20px;width:max-content;animation:scroll 25s linear infinite}
+.slide{min-width:150px;background:#1e293b;padding:15px;border-radius:10px;text-align:center;cursor:pointer}
+@keyframes scroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:20px;padding:20px}
+.card{background:#1e293b;padding:20px;border-radius:15px;cursor:pointer;text-align:center}
+.card:hover{transform:scale(1.05)}
+
+.detail{background:#111827;margin:20px;padding:20px;border-radius:15px;display:none}
+
+.review{background:#1e293b;padding:10px;margin:10px 0;border-radius:10px}
+
+.footer{background:#020617;padding:30px;text-align:center}
+
+h3{color:#38bdf8}
+
+@media(max-width:768px){
+.grid{grid-template-columns:repeat(2,1fr)}
+.navbar{flex-direction:column;gap:10px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="navbar">
+<h2>💻 Tech Pro Max</h2>
+<input class="search" placeholder="Tìm..." oninput="search(this.value)">
+<div class="nav-links">
+<a href="profile.html">👤 Profile</a>
+<a href="history.html">📜 Lịch sử</a>
+</div>
+</div>
+
+<div class="slider">
+<div class="slider-track" id="sliderTrack"></div>
+</div>
+
+<div class="grid" id="grid"></div>
+<div class="detail" id="detailBox"></div>
+
+<div class="footer">
+<h3>📞 Liên hệ</h3>
+<p>Email: email@gmail.com</p>
+<p>Zalo: 0123456789</p>
+<p>Facebook: fb.com/tech</p>
+</div>
+
+<script>
+
+const grid=document.getElementById("grid");
+const detailBox=document.getElementById("detailBox");
+const sliderTrack=document.getElementById("sliderTrack");
+
+const products=[
+"iphone","samsung","laptop","macbook","tv","camera","headphone",
+"speaker","mouse","keyboard","watch","tablet","router","monitor",
+"printer","mic","drone","console","ssd","ram","gpu"
+];
+
+const names={
+iphone:"iPhone", samsung:"Samsung", laptop:"Laptop", macbook:"MacBook",
+tv:"TV", camera:"Camera", headphone:"Tai nghe", speaker:"Loa",
+mouse:"Chuột", keyboard:"Bàn phím", watch:"Smartwatch",
+tablet:"Tablet", router:"Router", monitor:"Màn hình",
+printer:"Máy in", mic:"Micro", drone:"Drone",
+console:"PS5/Xbox", ssd:"SSD", ram:"RAM", gpu:"GPU"
+};
+
+const infoData={
+iphone:"iPhone cao cấp Apple",
+samsung:"Samsung Galaxy",
+laptop:"Laptop học tập",
+macbook:"MacBook M-series",
+tv:"Smart TV",
+camera:"Camera",
+headphone:"Tai nghe",
+speaker:"Loa",
+mouse:"Chuột",
+keyboard:"Bàn phím",
+watch:"Smartwatch",
+tablet:"Tablet",
+router:"Router",
+monitor:"Màn hình",
+printer:"Máy in",
+mic:"Micro",
+drone:"Drone",
+console:"Máy game",
+ssd:"SSD",
+ram:"RAM",
+gpu:"GPU"
+};
+
+const historyData={
+iphone:"2007",
+samsung:"2010",
+laptop:"1980",
+macbook:"Apple",
+tv:"CRT → Smart",
+camera:"Film → Digital",
+headphone:"ANC",
+speaker:"Bluetooth",
+mouse:"1964",
+keyboard:"Typewriter",
+watch:"2015",
+tablet:"iPad",
+router:"Internet",
+monitor:"OLED",
+printer:"Laser",
+mic:"Thu âm",
+drone:"Dân dụng",
+console:"Game",
+ssd:"HDD → SSD",
+ram:"DDR",
+gpu:"AI"
+};
+
+const priceData={
+iphone:{tgdd:25000000,fpt:24500000,dmx:24800000},
+laptop:{tgdd:15000000,fpt:14800000,dmx:14900000},
+gpu:{tgdd:12000000,fpt:11800000,dmx:11900000},
+ssd:{tgdd:2000000,fpt:1900000,dmx:1950000},
+ram:{tgdd:1500000,fpt:1400000,dmx:1450000}
+};
+
+function price(key){
+let p=priceData[key]||{tgdd:1000000,fpt:900000,dmx:950000};
+return `
+<p>TGDD: ${p.tgdd.toLocaleString()}đ</p>
+<p>FPT: ${p.fpt.toLocaleString()}đ</p>
+<p>DMX: ${p.dmx.toLocaleString()}đ</p>`;
+}
+
+function track(key){
+let d=JSON.parse(localStorage.getItem("view"))||{};
+d[key]=(d[key]||0)+1;
+localStorage.setItem("view",JSON.stringify(d));
+}
+
+/* ===== REVIEW SYSTEM ===== */
+
+let currentKey="";
+
+function botReview(key){
+let d=JSON.parse(localStorage.getItem(key))||[];
+if(d.length===0){
+["Rất ngon 🔥","Đáng mua 👍","OK 😎","Xịn xò 🚀"].forEach(t=>{
+d.push({text:t,star:4,like:Math.floor(Math.random()*10)});
+});
+localStorage.setItem(key,JSON.stringify(d));
+}
+}
+
+function loadReview(key){
+botReview(key);
+let d=JSON.parse(localStorage.getItem(key))||[];
+
+let html="";
+d.forEach((r,i)=>{
+html+=`
+<div class="review">
+<div>${"⭐".repeat(r.star)}</div>
+<p>${r.text}</p>
+<button onclick="likeReview('${key}',${i})">👍 ${r.like}</button>
+</div>`;
+});
+
+html+=`
+<textarea id="cmt"></textarea><br>
+<select id="star">
+<option value="5">5</option>
+<option value="4">4</option>
+<option value="3">3</option>
+</select><br>
+<button onclick="addReview('${key}')">Gửi</button>
+`;
+
+return html;
+}
+
+function addReview(key){
+let t=document.getElementById("cmt").value;
+let s=document.getElementById("star").value;
+if(!t)return alert("Nhập đi 😑");
+
+let d=JSON.parse(localStorage.getItem(key))||[];
+d.push({text:t,star:parseInt(s),like:0});
+localStorage.setItem(key,JSON.stringify(d));
+show(currentKey);
+}
+
+function likeReview(key,i){
+let d=JSON.parse(localStorage.getItem(key));
+d[i].like++;
+localStorage.setItem(key,JSON.stringify(d));
+show(currentKey);
+}
+
+/* ===== SHOW ===== */
+
+function show(key){
+track(key);
+currentKey=key;
+
+detailBox.innerHTML=`
+<h2>${names[key]}</h2>
+
+<h3>📖 Thông tin</h3>
+<p>${infoData[key]}</p>
+
+<h3>📜 Lịch sử</h3>
+<p>${historyData[key]}</p>
+
+<h3>📍 Nơi bán</h3>
+<p>Thanh Hóa: FPT</p>
+<p>Hà Nội: TGDD</p>
+
+<h3>💰 Giá</h3>
+${price(key)}
+
+<h3>⭐ Đánh giá</h3>
+${loadReview("r_"+key)}
+`;
+
+detailBox.style.display="block";
+detailBox.scrollIntoView({behavior:"smooth"});
+}
+
+/* ===== GRID ===== */
+
+function render(list){
+grid.innerHTML="";
+list.forEach(p=>{
+grid.innerHTML+=`<div class="card" onclick="show('${p}')">${names[p]}</div>`;
+});
+}
+render(products);
+
+/* ===== SLIDER ===== */
+
+function renderSlider(){
+sliderTrack.innerHTML="";
+products.forEach(p=>{
+sliderTrack.innerHTML+=`
+<div class="slide" onclick="show('${p}')">${names[p]}</div>
+`;
+});
+sliderTrack.innerHTML+=sliderTrack.innerHTML;
+}
+renderSlider();
+
+/* SEARCH */
+
+function search(t){
+render(products.filter(p=>names[p].toLowerCase().includes(t.toLowerCase())));
+}
+
+</script>
+
+</body>
+</html>
